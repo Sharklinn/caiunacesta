@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://down-br.img.susercontent.com https://cf.shopee.com.br; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Caiu na Cesta · achadinhos de casa e escritório</title>
-<meta name="description" content="Os achadinhos dos vídeos da Caiu na Cesta. Procure pelo nome ou pelo número do vídeo. Links de afiliado.">
-<meta name="theme-color" content="#0E3A40">
+<meta name="description" content="Viu no vídeo? Busca pelo número. Achadinhos de casa e escritório com links de afiliado.">
+<meta name="theme-color" content="#FBF7EE">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Caiu na Cesta"><meta property="og:title" content="Caiu na Cesta · achadinhos de casa e escritório">
-<meta property="og:description" content="Viu num vídeo? Procure pelo número. Links de afiliado.">
+<meta property="og:description" content="Viu no vídeo? Busca pelo número. Links de afiliado.">
 <meta property="og:url" content="https://sharklinn.github.io/caiunacesta/">
 <meta property="og:image" content="https://sharklinn.github.io/caiunacesta/marca/compartilhar.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Caiu na Cesta: uma cesta com um achadinho caindo dentro">
@@ -15,32 +15,65 @@
 <link rel="apple-touch-icon" href="marca/icone-256.png">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="marca/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="marca/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script>
 </head>
 <body>
-<aside><b>Publicidade</b> • Podemos receber comissão pelas compras feitas pelos nossos links. <span id="amazon" hidden>Como associado da Amazon, eu recebo por compras qualificadas.</span> <span id="aviso" hidden>Itens de demonstração.</span></aside>
-<header>
-  <a href="./" aria-label="Caiu na Cesta, início"><img src="marca/logo-compacta.svg" alt="Caiu na Cesta" width="553" height="164"></a>
-  <span>Achadinhos de casa e escritório</span>
-  <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input type="search" aria-label="Buscar por nome ou número do vídeo" placeholder="Buscar por nome ou número"></label>
+<p class="publi"><span class="selo-publi">publi</span> Os links daqui são de afiliado: se você comprar, a gente pode ganhar uma comissão, sem custo a mais pra você. <span id="amazon">Como associado da Amazon, recebo por compras qualificadas.</span> <span id="aviso" hidden>Itens de demonstração.</span></p>
+
+<header class="topo">
+  <a href="./" class="marca" aria-label="Caiu na Cesta, início"><img src="marca/logo-compacta.svg" alt="Caiu na Cesta" width="553" height="164"></a>
+  <p class="lema">achadinhos de casa<br>e escritório</p>
 </header>
+
+<form class="busca" role="search">
+  <label for="q">Viu no vídeo? <b>Manda o número.</b></label>
+  <div class="campo">
+    <span class="hash" aria-hidden="true">nº</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="004 ou gaveta" aria-describedby="dica-busca">
+    <button type="button" id="limpar" class="limpar" aria-label="Limpar busca" hidden>×</button>
+  </div>
+  <p id="dica-busca" class="dica">Também vale o nome do produto.</p>
+</form>
+
 <main>
-<div id="hero"><h1>Achado do dia</h1></div>
-<div id="achados"><h1 id="titulo">Mais achados</h1><button id="limpar" hidden>Limpar filtros</button></div>
-<nav aria-label="Filtros">
-<div id="categorias"></div>
-<select id="faixa" aria-label="Faixa de preço" hidden><option value="">Preço</option><option value="50">Até R$ 50</option><option value="100">Até R$ 100</option><option value="mais">Acima de R$ 100</option></select>
-<select id="loja" aria-label="Loja" hidden><option value="">Loja</option><option>Amazon</option><option>Shopee</option></select>
-</nav>
-<section id="lista" aria-live="polite">Carregando…</section>
+  <section id="destaque" aria-labelledby="titulo-destaque">
+    <h2 id="titulo-destaque" class="rotulo"><span class="adesivo">caiu hoje</span></h2>
+  </section>
+
+  <section aria-labelledby="titulo-lista" class="lista">
+    <div class="lista-topo">
+      <h2 id="titulo-lista">Tá na cesta</h2>
+      <p id="contagem" class="contagem" aria-live="polite"></p>
+    </div>
+    <div id="categorias" class="filtros" role="group" aria-label="Filtrar por categoria"></div>
+    <ul id="grade" class="grade"></ul>
+    <p id="vazio" class="vazio" hidden>Esse ainda não caiu na cesta. <b>Confere o número do vídeo</b> ou tenta pelo nome.</p>
+  </section>
 </main>
-<footer>
-  <img src="marca/simbolo.svg" alt="" width="44" height="44">
-  <p>Viu um achadinho num vídeo da Caiu na Cesta? Busque o número que aparece na tela. A gente mostra para que ele serve, o detalhe que vale conferir e onde ele está à venda.</p>
-  <p>Preço, frete e estoque mudam. Confira sempre na loja antes de comprar.</p>
+
+<footer class="rodape">
+  <img src="marca/simbolo.svg" alt="" width="40" height="40">
+  <p>A gente mostra pra que serve e o detalhe que vale olhar antes de comprar. Preço, frete e estoque mudam rapidinho: confere sempre na loja.</p>
 </footer>
-<template><article><div class="foto"></div>
-<div class="info"><h2></h2><p></p><span class="preco"></span><div class="comprar"><small></small></div></div></article></template>
-<dialog><form method="dialog"><strong>Demonstração</strong><h2></h2><p></p><button>Voltar aos achados</button></form></dialog>
+
+<template id="tpl-card">
+  <li class="card">
+    <div class="foto"><img alt="" decoding="async"></div>
+    <div class="texto">
+      <p class="num"></p>
+      <h3 class="nome"></h3>
+      <p class="desc"></p>
+      <p class="detalhe"></p>
+      <p class="prova"></p>
+      <div class="rodape-card">
+        <span class="loja"></span>
+        <span class="preco"></span>
+      </div>
+      <a class="ir"></a>
+    </div>
+  </li>
+</template>
+<dialog id="demo"><form method="dialog"><strong>Demonstração</strong><h2></h2><p></p><button>Voltar</button></form></dialog>
 </body>
 </html>

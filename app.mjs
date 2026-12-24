@@ -1,5 +1,3 @@
-import {ilustracao} from './pictos.mjs'
-
 export function origem(query){
   const rede=new URLSearchParams(query).get('utm_source')?.trim().toLowerCase()
   return !rede?'direto':['youtube','tiktok','facebook','instagram'].includes(rede)?rede:'outra'
@@ -19,6 +17,7 @@ export function destino(a,p,rede,nav=navigator,endpoint='/clique',rastreio={}){
   a.href=comOrigem(p.url,p.loja,rede,rastreio)??p.pagina
   a.rel=(p.url?'sponsored ':'')+'nofollow noreferrer'
   a.textContent='Ver na '+p.loja
+  a.setAttribute?.('aria-label',`Ver ${p.nome} na ${p.loja}`)
   if(!endpoint)return
   function medir(){
     const body=JSON.stringify({id:p.id,rede})
@@ -30,7 +29,7 @@ export function destino(a,p,rede,nav=navigator,endpoint='/clique',rastreio={}){
 }
 const normalizar=s=>s.normalize('NFD').replace(/\p{M}/gu,'').trim().toLowerCase()
 export function filtrar(lista,{busca='',categoria='',faixa='',loja=''}){
-  const q=normalizar(busca).replace(/^(?:video|achado)?\s*#?\s*0*/,'')
+  const q=normalizar(busca).replace(/^(?:video|achado)?\s*(?:n[oº°]\.?)?\s*#?\s*0*/,'')
   const so=/^\d+$/.test(q) // número procura só o código do vídeo, não "3M" no nome
   return lista.filter(p=>(!q||String(p.video)===q||!so&&normalizar(p.nome).includes(q))&&
     (!categoria||p.categoria===categoria)&&(!loja||loja===p.loja)&&
@@ -38,70 +37,161 @@ export function filtrar(lista,{busca='',categoria='',faixa='',loja=''}){
 }
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const data=d=>d.split('-').reverse().slice(0,2).join('/')
+const compacto=n=>n.toLocaleString('pt-BR',{notation:'compact',maximumFractionDigits:1})
+export const rotuloNumero=v=>'achado nº '+String(v).padStart(3,'0')
 
 const $=s=>document.querySelector(s)
+// Monta um card. A foto é o elemento principal; sem foto (ou se ela falhar), o card vira
+// um cartão tipográfico com o número grande, sem buraco nem ícone genérico.
+function card(p,{rede,endpoint,rastreio,destaque=false}){
+  const el=$('#tpl-card').content.firstElementChild.cloneNode(true)
+  const q=s=>el.querySelector(s)
+  const foto=q('.foto'),img=q('.foto img')
+  foto.dataset.num=String(p.video).padStart(3,'0')
+  // Sem foto: se o produto tem uma ficha (medida ou nota da página da loja), ela vira o
+  // destaque do card; senão, o número do achado. Para trocar por foto, basta preencher
+  // "imagem" e "alt" no catalogo.json.
+  const semFoto=()=>{
+    img.remove();el.classList.add('sem-foto')
+    if(!p.ficha)return
+    el.classList.add('com-ficha')
+    const f=document.createElement('div');f.className='ficha'
+    for(const [cls,txt] of [['ficha-grande',p.ficha.grande],['ficha-leg',p.ficha.legenda],['ficha-loja',p.loja.toLowerCase()]]){
+      const s=document.createElement('span');s.className=cls;s.textContent=txt;f.append(s)}
+    foto.append(f)
+  }
+  if(p.imagem){
+    if(p.imagem.startsWith('img/')){
+      const b=p.imagem.replace('-800.webp','')
+      img.srcset=`${b}-400.webp 400w, ${b}-800.webp 800w`
+      img.sizes=destaque?'(min-width: 52rem) 34rem, 92vw':'(min-width: 52rem) 16rem, 46vw'
+    }
+    img.src=p.imagem
+    img.alt=p.alt
+    img.width=800;img.height=800
+    if(p.credito){const c=document.createElement('span');c.className='credito';c.textContent='foto: '+p.credito;foto.append(c)}
+    if(destaque){img.loading='eager';img.fetchPriority='high'}else img.loading='lazy'
+    img.onload=()=>img.classList.add('ok')
+    img.onerror=semFoto
+    if(img.complete&&img.naturalWidth)img.classList.add('ok')
+  }else semFoto()
+  q('.num').textContent=rotuloNumero(p.video)
+  q('.nome').textContent=p.nome
+  q('.nome').title=p.nome
+  q('.desc').textContent=p.descricao
+  if(p.detalhe)q('.detalhe').innerHTML='<b>Olho no detalhe:</b> '
+  q('.detalhe').append(p.detalhe??'')
+  if(!p.detalhe)q('.detalhe').remove()
+  q('.loja').textContent=p.loja
+  q('.loja').dataset.loja=p.loja.toLowerCase()
+  q('.preco').textContent=p.exibirPreco?brl(p.preco):'preço na loja'
+  if(p.exibirPreco)q('.preco').title=`Preço conferido em ${data(p.precoConferido)}. Pode mudar.`
+  if(p.prova){
+    const pv=q('.prova')
+    // Nota arredondada para baixo (4,95 vira 4,9): nunca mostrar mais do que a loja mostra.
+    const nota=Math.floor(p.prova.nota*10)/10
+    pv.innerHTML='<span aria-hidden="true">★</span> '
+    pv.append(`${nota.toLocaleString('pt-BR',{minimumFractionDigits:1})} · ${compacto(p.prova.qtd)} ${p.prova.rotulo}`)
+    pv.setAttribute('aria-label',`Nota ${p.prova.nota.toLocaleString('pt-BR')} de 5, ${p.prova.qtd.toLocaleString('pt-BR')} ${p.prova.rotulo} na ${p.loja}`)
+  }else q('.prova').remove()
+  const a=q('.ir'),alvo=p.url??p.pagina
+  if(alvo){
+    destino(a,p,rede,navigator,endpoint,rastreio)
+    a.target='_blank'
+    a.innerHTML=`<span>Ver na ${p.loja}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>`
+  }else{
+    const b=document.createElement('button')
+    b.className='ir';b.type='button';b.textContent='Prévia'
+    b.onclick=()=>{$('#demo h2').textContent=rotuloNumero(p.video)+' · '+p.nome;$('#demo p').textContent='Produto de demonstração, ainda sem link.';$('#demo').showModal()}
+    a.replaceWith(b)
+  }
+  if(destaque)el.classList.add('grande')
+  return el
+}
+
+// Link direto com ?achado=: decide antes de os dados chegarem que o destaque não aparece,
+// para a área reservada a ele não sumir depois (layout shift).
+if(typeof document!=='undefined'&&new URLSearchParams(location.search).get('achado'))
+  document.documentElement.dataset.busca=''
+function alternador(atual){
+  const nav=document.createElement('nav')
+  nav.setAttribute('aria-label','Dados de teste (só local)')
+  nav.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:2px;padding:3px;background:#e5e5e5;border-radius:10px;font:12px system-ui'
+  for(const [v,t] of [['','Demo'],['pior','Pior caso'],['vazio','Vazio'],['um','Um'],['cem','120']]){
+    const a=document.createElement('a')
+    const q=new URLSearchParams(location.search);v?q.set('dados',v):q.delete('dados')
+    a.href='?'+q;a.textContent=t
+    a.style.cssText=`padding:5px 9px;border-radius:8px;color:#111;text-decoration:none;${(atual??'')===v?'background:#fff':''}`
+    nav.append(a)
+  }
+  document.body.append(nav)
+}
 async function iniciar(){
   const rede=origem(location.search)
   const endpoint=document.body.dataset.cliques||''
-  const lista=await (await fetch('catalogo.json')).json()
-  const rastreio=await fetch('rastreio.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
-  const grid=$('#lista'),hero=$('#hero'),dialog=$('dialog')
-  $('#amazon').hidden=!lista.some(p=>p.loja==='Amazon'&&p.url)
-  $('#aviso').hidden=!lista.some(p=>!p.url&&!p.pagina)
-  $('#faixa').hidden=!lista.some(p=>p.exibirPreco)
-  $('#loja').hidden=new Set(lista.map(p=>p.loja)).size<2
-  function card(p,destaque){
-    const el=$('template').content.firstElementChild.cloneNode(true)
-    const find=s=>el.querySelector(s)
-    if(destaque)el.classList.add('destaque')
-    find('.foto').innerHTML=ilustracao(p.arte)
-    find('h2').textContent=numero(p.video)+' '+p.nome
-    find('p').textContent=p.descricao
-    find('.preco').textContent=p.exibirPreco?brl(p.preco)+' em '+data(p.precoConferido)+'. Pode mudar.':'Confira preço e frete na loja.'
-    const alvo=p.url??p.pagina
-    find('small').textContent=alvo?(p.url?'Link de afiliado · ':'Loja · ')+new URL(alvo).host:'Demonstração'
-    const acao=document.createElement(alvo?'a':'button')
-    if(alvo)destino(acao,p,rede,navigator,endpoint,rastreio)
-    else{
-      acao.textContent='Prévia '+p.loja
-      acao.onclick=()=>{
-        $('dialog h2').textContent=numero(p.video)+' '+p.nome
-        $('dialog p').textContent='Produto de demonstração. Ainda não há link para este item na '+p.loja+'.'
-        dialog.showModal()
-      }
-    }
-    find('.comprar').prepend(acao)
-    return el
+  // break-ui: só na vitrine local (endpoint de cliques presente), troca os dados na origem.
+  const dados=endpoint&&new URLSearchParams(location.search).get('dados')
+  if(endpoint)alternador(dados)
+  const [lista,rastreio]=await Promise.all([
+    fetch(dados?`fixtures/${dados}.json`:'catalogo.json').then(r=>r.json()),
+    fetch('rastreio.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
+  const ctx={rede,endpoint,rastreio}
+  const plural=n=>`${n} ${new Intl.PluralRules('pt-BR').select(n)==='one'?'achado':'achados'}`
+  if(!lista.length){
+    document.documentElement.classList.add('cesta-vazia')
+    $('#categorias').hidden=true
+    const v=$('#vazio');v.hidden=false
+    v.innerHTML='A cesta tá vazia agora. <b>Volta daqui a pouco</b> que achadinho novo cai toda semana.'
+    return
   }
+  const [dia,...resto]=lista
+  const destaque=$('#destaque')
+  const ul=document.createElement('ul');ul.className='grade-destaque'
+  ul.append(card(dia,{...ctx,destaque:true}));destaque.append(ul)
+  // Cards montados uma vez; filtrar só mostra e esconde (sem recriar imagens nem pular layout).
+  const cards=new Map(lista.map(p=>[p.id,card(p,ctx)]))
+  const grade=$('#grade')
+  for(const p of resto)grade.append(cards.get(p.id))
   let categoria=''
+  const input=$('#q'),limpar=$('#limpar')
   function mostrar(){
-    const filtros={busca:$('input').value.trim(),categoria,faixa:$('#faixa').value,loja:$('#loja').value}
-    const ativo=Object.values(filtros).some(Boolean)
-    for(const b of document.querySelectorAll('#categorias button'))b.setAttribute('aria-pressed',String(categoria===b.value))
-    $('#limpar').hidden=!ativo
-    hero.hidden=ativo
-    $('#titulo').textContent=ativo?'Resultados':'Mais achados'
-    const itens=ativo?filtrar(lista,filtros):lista.slice(1)
-    grid.replaceChildren(...itens.map(p=>card(p)))
-    if(!itens.length)grid.textContent='Nenhum achado por aqui. Tente outro nome ou o número do vídeo.'
+    const busca=input.value.trim()
+    const ativo=Boolean(busca||categoria)
+    const itens=ativo?filtrar(lista,{busca,categoria}):resto
+    const visiveis=new Set(itens.map(p=>p.id))
+    grade.replaceChildren(...(ativo?itens:resto).map(p=>cards.get(p.id)))
+    for(const [id,el] of cards)el.hidden=!visiveis.has(id)
+    destaque.hidden=ativo
+    if(!ativo)delete document.documentElement.dataset.busca
+    limpar.hidden=!busca
+    // Só com o achado do dia e sem busca, a grade some em vez de mostrar "não achei".
+    $('.lista').hidden=!ativo&&resto.length===0
+    $('#vazio').hidden=itens.length>0
+    $('#contagem').textContent=itens.length?plural(ativo?itens.length:lista.length):''
+    for(const b of document.querySelectorAll('#categorias button'))b.setAttribute('aria-pressed',String(b.value===categoria))
   }
   for(const cat of ['',...new Set(lista.map(p=>p.categoria))]){
     const b=document.createElement('button')
-    b.textContent=cat||'Todos'
-    b.value=cat
+    b.type='button';b.value=cat;b.textContent=cat||'Tudo'
     b.onclick=()=>{categoria=cat;mostrar()}
     $('#categorias').append(b)
   }
-  function limpar(){
-    categoria=''
-    $('input').value=$('#loja').value=$('#faixa').value=''
-    mostrar()
-  }
-  $('#limpar').onclick=limpar
-  $('input').oninput=$('#loja').onchange=$('#faixa').onchange=mostrar
-  const busca=new URLSearchParams(location.search).get('achado')
-  if(busca)$('input').value=busca
-  if(lista.length)hero.append(card(lista[0],true))
+  input.oninput=mostrar
+  $('.busca').onsubmit=e=>{e.preventDefault();input.blur()}
+  limpar.onclick=()=>{input.value='';mostrar();input.focus()}
+  const pedida=new URLSearchParams(location.search).get('achado')
+  if(pedida)input.value=pedida
   mostrar()
+  // Entrada única (choreograph): o achado do dia lidera, a primeira fileira vem logo atrás.
+  // Some depois de tocar uma vez, para não repetir quando a grade é filtrada.
+  if(!pedida){
+    const elenco=[[ul.firstElementChild,0,10],[grade.children[0],60,6],[grade.children[1],100,6]]
+    for(const [el,atraso,sobe] of elenco){
+      if(!el)continue
+      el.style.setProperty('--atraso',atraso+'ms');el.style.setProperty('--sobe',sobe+'px')
+      el.classList.add('entrada')
+      el.addEventListener('animationend',()=>el.classList.remove('entrada'),{once:true})
+    }
+  }
 }
-if(typeof document!=='undefined')iniciar().catch(()=>$('#lista').textContent='Falha ao carregar o catálogo.')
+if(typeof document!=='undefined')iniciar().catch(()=>{const v=document.querySelector('#vazio');v.hidden=false;v.textContent='Não deu pra carregar a cesta agora. Tenta recarregar a página.'})

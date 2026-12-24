@@ -1,56 +1,176 @@
-@font-face{font-family:Fredoka;src:url(marca/fredoka.woff2) format('woff2');font-weight:600;font-display:swap}
-@font-face{font-family:Nunito;src:url(marca/nunito.woff2) format('woff2');font-weight:400 800;font-display:swap}
-:root{--petroleo:#0E3A40;--lima:#C6F135;--papel:#FBF7EE;--linha:#0E3A4022;color-scheme:light}
+/* Caiu na Cesta · vitrine (Kit 02). Mobile primeiro.
+   Movimento: transições curtas em transform/opacity, curva forte de saída, nada em ações de teclado. */
+@font-face{font-family:Fredoka;src:url(marca/fredoka.woff2) format('woff2');font-weight:600;font-display:optional}
+@font-face{font-family:Nunito;src:url(marca/nunito.woff2) format('woff2');font-weight:400 800;font-display:optional}
+:root{
+  --petroleo:#0E3A40;--lima:#C6F135;--papel:#FBF7EE;--palha:#F1EADB;--branco:#fff;
+  --tinta-2:#0E3A40b8;--linha:#0E3A401f;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --sombra:0 1px 2px #0E3A400f,0 10px 28px -16px #0E3A4047;
+  --sombra-alta:0 2px 4px #0E3A4014,0 22px 40px -18px #0E3A4059;
+  color-scheme:light;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--papel);color:var(--petroleo);font:500 17px/1.5 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-aside{background:var(--petroleo);color:var(--papel);padding:12px 20px;font-size:14px;line-height:1.4;text-align:center}
-aside b{font-weight:700}
-header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
-header{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;padding-top:22px;padding-bottom:6px}
-header a{display:block;line-height:0}header img{width:clamp(210px,62vw,250px);height:auto}
-header span{justify-self:end;font-weight:700;font-size:14px;line-height:1.3;text-align:right;max-width:9em}
-header label{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--petroleo);color:var(--papel);border-radius:999px;padding:0 20px;margin-top:14px}
-header label:focus-within{outline:3px solid var(--petroleo);outline-offset:3px}
-header svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:18px;padding:15px 0}
-input::placeholder{color:var(--papel);opacity:.85}
-h1,h2{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(34px,9vw,52px)}
-#hero{margin:30px 0 8px}#hero h1{margin-bottom:16px}
-#achados{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:38px 0 14px}
-#achados h1{font-size:clamp(28px,7vw,40px)}
-button,select{font:inherit;font-weight:700;color:var(--petroleo);background:none;border:2px solid var(--petroleo);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
-#limpar{border:0;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
-#categorias{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
-[aria-pressed=true]{background:var(--petroleo);color:var(--papel)}
-select{appearance:none;background:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--petroleo);font:500 1rem/1.5 Nunito,ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%}
+h2,h3{margin:0;font-family:Fredoka,Nunito,ui-rounded,system-ui,sans-serif;font-weight:600}
+p{margin:0}
 [hidden]{display:none!important}
-#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px;min-height:120px}
-article{display:flex;flex-direction:column;gap:14px}
-.foto{border-radius:26px;overflow:hidden;line-height:0;aspect-ratio:320/190}
-.foto svg{width:100%;height:100%}
-.info{display:flex;flex-direction:column;gap:8px}
-h2{font-size:24px}
-.info p{margin:0}
-.preco{font-size:14px;opacity:.8}
-.comprar{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-.comprar a,.comprar button{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:18px;background:var(--lima);color:var(--petroleo);border:0;border-radius:999px;padding:14px 20px}
-.comprar a:hover,.comprar button:hover{background:#d4f75e}
-a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--petroleo);outline-offset:3px}
-small{font-size:14px;font-weight:700}
-.destaque h2{font-size:clamp(28px,7.5vw,40px)}
-.destaque .comprar a,.destaque .comprar button{font-size:21px;padding:18px 24px}
-footer{border-top:2px solid var(--linha);margin-top:56px;padding-top:26px;padding-bottom:40px;font-size:15px;display:grid;gap:4px}
-footer p{margin:6px 0 0;max-width:62ch}
-dialog{border:0;border-radius:24px;background:var(--papel);color:var(--petroleo);max-width:min(420px,90vw);padding:26px}
-dialog::backdrop{background:#0E3A40cc}
-dialog form{display:grid;gap:12px}
-@media (min-width:820px){
-  header{grid-template-columns:auto 1fr auto;padding-top:28px}
-  header label{grid-column:auto;grid-row:1;grid-column:3;margin:0;min-width:340px}
-  header img{width:300px}
-  header span{justify-self:start;max-width:none;font-size:16px}
-  .destaque{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
-  #categorias{flex:0 1 auto}
+:focus-visible{outline:2px solid var(--petroleo);outline-offset:3px;border-radius:12px}
+
+/* Aviso de publicidade: sempre visível, discreto e legível */
+.publi{background:var(--petroleo);color:#FBF7EEe0;font-size:.8125rem;line-height:1.45;padding:.6rem 1.25rem .65rem;text-align:center;text-wrap:balance}
+.selo-publi{display:inline-block;background:var(--lima);color:var(--petroleo);font-weight:800;font-size:.6875rem;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:.05rem .4rem;margin-right:.3rem;transform:rotate(-3deg) translateY(-1px)}
+
+/* Topo: logo compacta grande, lema pequeno */
+.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:1.4rem 1.25rem .2rem;max-width:72rem;margin:0 auto}
+.marca{display:block;line-height:0;border-radius:12px}
+.marca img{width:clamp(13.5rem,60vw,16rem);height:auto}
+.lema{font-size:.75rem;font-weight:700;line-height:1.3;text-align:right;color:var(--tinta-2);padding-bottom:.4rem;white-space:nowrap}
+
+/* Busca pelo número: a primeira ação, fica presa no topo ao rolar */
+.busca{position:sticky;top:0;z-index:5;padding:.9rem 1.25rem 1rem;margin-top:.6rem;background:#FBF7EEd6;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.busca>*{max-width:40rem;margin-inline:auto}
+.busca label{display:block;font-size:.9375rem;margin-bottom:.45rem}
+.busca label b{font-weight:800}
+.campo{position:relative;display:flex;align-items:center;background:var(--branco);border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--linha),var(--sombra);transition:box-shadow 180ms ease}
+.campo:focus-within{box-shadow:inset 0 0 0 2px var(--petroleo),0 0 0 4px #C6F13599}
+.hash{padding-left:1.05rem;font:600 1.25rem/1 Fredoka,Nunito,sans-serif;color:#0E3A4080}
+.campo input{flex:1;min-width:0;height:3.5rem;border:0;outline:0;background:none;color:var(--petroleo);padding:0 .6rem;font:600 1.25rem/1 Fredoka,Nunito,sans-serif;letter-spacing:.01em}
+.campo input::placeholder{color:#0E3A405e}
+.campo input::-webkit-search-cancel-button{display:none}
+.limpar{width:2.75rem;height:2.75rem;margin-right:.35rem;border:0;border-radius:12px;background:var(--palha);color:var(--petroleo);font:700 1.25rem/1 Nunito,sans-serif;cursor:pointer;transition:transform 160ms var(--ease-out)}
+.limpar:active{transform:scale(.94)}
+.dica{font-size:.8125rem;color:var(--tinta-2);margin-top:.45rem}
+
+main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+
+/* Achado do dia */
+#destaque{margin-top:1.1rem;min-height:38rem}
+[data-busca] #destaque{display:none}
+[data-busca] .lista{min-height:34rem}
+.rotulo{font-size:1rem;margin-bottom:-.9rem;position:relative;z-index:2;padding-left:.9rem}
+.adesivo{display:inline-block;background:var(--lima);color:var(--petroleo);font:800 .8125rem/1 Nunito,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:.5rem .7rem;border-radius:10px;transform:rotate(-4deg);box-shadow:0 6px 14px -8px #0E3A4080}
+.grade-destaque{list-style:none;margin:0;padding:0}
+
+/* Cards: a foto manda; o card inteiro é clicável por um único link (::after) */
+.card{position:relative;display:flex;flex-direction:column;background:var(--branco);border-radius:22px;box-shadow:var(--sombra);transition:transform 220ms var(--ease-out),box-shadow 220ms var(--ease-out)}
+.card:active{transform:scale(.985);transition-duration:120ms}
+.card:focus-within{box-shadow:var(--sombra-alta),0 0 0 2px var(--petroleo)}
+.foto{position:relative;aspect-ratio:1;margin:.5rem .5rem 0;border-radius:16px;background:var(--palha);overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 240ms var(--ease-out),transform 200ms var(--ease-out)}
+.foto img.ok{opacity:1}
+.credito{position:absolute;left:.5rem;bottom:.5rem;max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.6875rem;font-weight:700;color:var(--petroleo);background:#FBF7EEd9;border-radius:6px;padding:.1rem .4rem;pointer-events:none}
+.prova{font-size:.8125rem;font-weight:700;line-height:1.3;color:var(--petroleo);font-variant-numeric:tabular-nums}
+.prova span{color:#C08A1E}
+/* Sem foto: cartão tipográfico com o número, nunca um buraco */
+.sem-foto .foto{display:grid;place-items:center;background:var(--palha)}
+.sem-foto .foto::before{content:attr(data-num);font:600 clamp(3.5rem,18vw,5.5rem)/1 Fredoka,Nunito,sans-serif;letter-spacing:-.04em;color:var(--petroleo)}
+.sem-foto .foto::after{content:"";position:absolute;width:11%;aspect-ratio:1;top:9%;right:9%;border-radius:28%;background:var(--lima);transform:rotate(-18deg)}
+/* Ficha: a medida ou a nota do produto ocupa o lugar da foto */
+.com-ficha .foto::before{content:none}
+.ficha{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;padding:1rem 1rem 1.1rem}
+.ficha-grande{font:600 clamp(1.9rem,9.5vw,3.25rem)/.95 Fredoka,Nunito,sans-serif;letter-spacing:-.035em;color:var(--petroleo);overflow-wrap:anywhere}
+.ficha-leg{font-size:.8125rem;font-weight:700;line-height:1.25;color:var(--tinta-2);max-width:14ch}
+.ficha-loja{position:absolute;top:.9rem;left:1rem;font-size:.6875rem;font-weight:800;letter-spacing:.08em;color:#0E3A4080}
+.grande .ficha-grande{font-size:clamp(3rem,16vw,5rem)}
+.texto{display:flex;flex-direction:column;gap:.35rem;padding:.8rem .9rem 1rem;flex:1}
+.num{font-size:.75rem;font-weight:800;letter-spacing:.04em;color:var(--tinta-2);font-variant-numeric:tabular-nums}
+.nome{font-size:1.0625rem;line-height:1.18;letter-spacing:-.01em;text-wrap:pretty;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.desc{font-size:.9375rem;color:var(--tinta-2)}
+.detalhe{font-size:.875rem;background:var(--papel);border-radius:12px;padding:.55rem .7rem;margin-top:.15rem}
+.detalhe b{font-weight:800}
+.rodape-card{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:auto;padding-top:.35rem}
+.loja{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:800;color:var(--tinta-2);border:1px solid var(--linha);border-radius:999px;padding:.15rem .5rem .15rem .4rem}
+.loja::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:#0E3A4066}
+.loja[data-loja="amazon"]::before{background:#E8A33D}
+.loja[data-loja="shopee"]::before{background:#E9573F}
+.preco{font-size:.8125rem;font-weight:700;color:var(--tinta-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ir{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:2.75rem;padding:0 .5rem;white-space:nowrap;margin-top:.5rem;border-radius:14px;background:var(--papel);color:var(--petroleo);font:800 .9375rem/1 Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:background-color 160ms ease,transform 160ms var(--ease-out)}
+.ir svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--ease-out)}
+.ir::after{content:"";position:absolute;inset:0;border-radius:22px}
+.ir:focus-visible{outline:0}
+
+/* Destaque: maior, com o botão em lima */
+.grande .foto{margin:.6rem .6rem 0;border-radius:18px}
+.grande .texto{padding:1.1rem 1.15rem 1.25rem;gap:.5rem}
+.grande .num{font-size:.8125rem}
+.grande .nome{font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.06;letter-spacing:-.025em;-webkit-line-clamp:3}
+.grande .desc{font-size:1rem}
+.grande .ir{background:var(--lima);min-height:3.25rem;font-size:1.0625rem;border-radius:16px}
+
+/* Grade: 2 colunas; a cada três, um card largo e horizontal quebra o ritmo */
+.lista{margin-top:2.6rem}
+.lista-topo{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.lista-topo h2{font-size:1.75rem;letter-spacing:-.02em;line-height:1.1}
+.contagem{font-size:.8125rem;font-weight:700;color:var(--tinta-2);min-width:5rem;text-align:right}
+.filtros{display:flex;gap:.45rem;overflow-x:auto;margin:.9rem -1.25rem 1.1rem;padding:.2rem 1.25rem;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent)}
+.filtros::-webkit-scrollbar{display:none}
+.filtros button{flex:none;min-height:2.5rem;padding:0 1rem;border-radius:999px;border:1.5px solid var(--linha);background:var(--branco);color:var(--petroleo);font:800 .875rem/1 Nunito,sans-serif;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,transform 140ms var(--ease-out)}
+.filtros button:active{transform:scale(.96)}
+.filtros button[aria-pressed="true"]{background:var(--petroleo);border-color:var(--petroleo);color:var(--papel)}
+.grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem .75rem}
+.grade .desc,.grade .detalhe{display:none}
+.grade .card:nth-child(3n),.grade .card:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:44% 1fr}
+.grade .card:nth-child(3n) .foto,.grade .card:last-child:nth-child(3n+1) .foto{margin:.5rem 0 .5rem .5rem;aspect-ratio:auto;min-height:11rem}
+.grade .card:nth-child(3n) .desc,.grade .card:last-child:nth-child(3n+1) .desc{display:block;font-size:.875rem}
+.grade .card:nth-child(3n).sem-foto .foto{background:var(--lima)}
+.grade .card:nth-child(3n).sem-foto .foto::after{background:var(--petroleo)}
+.cesta-vazia #destaque{display:none}
+.vazio{background:var(--branco);border-radius:22px;padding:1.4rem 1.2rem;box-shadow:var(--sombra);font-size:1rem;text-wrap:balance}
+
+.rodape{max-width:72rem;margin:3.5rem auto 0;padding:1.6rem 1.25rem 2.6rem;border-top:1px solid var(--linha);display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;font-size:.875rem;color:var(--tinta-2)}
+dialog{border:0;border-radius:22px;background:var(--papel);color:var(--petroleo);max-width:min(26rem,90vw);padding:1.5rem;box-shadow:var(--sombra-alta)}
+dialog::backdrop{background:#0E3A40b3}
+dialog form{display:grid;gap:.75rem}
+dialog button{min-height:2.75rem;border-radius:14px;border:0;background:var(--lima);color:var(--petroleo);font:800 1rem Nunito,sans-serif}
+
+/* Hover só onde existe ponteiro fino (toque dispara hover falso) */
+@media (hover:hover) and (pointer:fine){
+  .card:hover{transform:translateY(-3px);box-shadow:var(--sombra-alta)}
+  .card:hover:active{transform:translateY(-3px) scale(.985)}
+  .card:hover .foto img.ok{transform:scale(1.03)}
+  .card:hover .ir svg{transform:translate(2px,-2px)}
+  .grade .card:hover .ir{background:var(--palha)}
+  .grande:hover .ir{background:#D4F75E}
+  .filtros button:hover{border-color:#0E3A4059}
+}
+
+/* Entrada da página: uma vez, só o achado do dia e a primeira fileira */
+@keyframes entra{from{opacity:0;transform:translateY(var(--sobe,8px))}}
+.entrada{animation:entra 280ms var(--ease-out) both;animation-delay:var(--atraso,0ms)}
+
+/* Telas bem estreitas: o card largo empilha, senão a coluna de texto fica estreita demais */
+@media (max-width:22.5rem){
+  .grade .card:nth-child(3n),.grade .card:last-child:nth-child(3n+1){display:flex}
+  .grade .card:nth-child(3n) .foto,.grade .card:last-child:nth-child(3n+1) .foto{margin:.5rem .5rem 0;aspect-ratio:16/10;min-height:0}
+  .grade .ir{font-size:.875rem}
+}
+@media (min-width:52rem){
+  .topo{padding-top:2rem}
+  .marca img{width:18.75rem}
+  .lema{font-size:.9375rem}
+  .busca{padding-inline:2rem}
+  main{padding:0 2rem}
+  #destaque{min-height:30rem}
+  .grade-destaque .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+  .grande .foto{margin:.75rem;aspect-ratio:5/4;max-height:27rem}
+  .grande .texto{padding:1.5rem 2rem 1.5rem .75rem;gap:.7rem}
+  .grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 1.1rem}
+  .grade .card:nth-child(3n),.grade .card:last-child:nth-child(3n+1){grid-column:span 2}
+  .filtros{margin-inline:0;padding-inline:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .card,.card:active,.card:hover,.ir,.filtros button,.limpar{transform:none!important}
+  .foto img,.card:hover .foto img.ok{transform:none!important}
+  .entrada{animation-name:aparece}
+  @keyframes aparece{from{opacity:0}}
+}
+@media (prefers-reduced-transparency:reduce){
+  .busca{background:var(--papel);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  :root{--tinta-2:#0E3A40;--linha:#0E3A4066}
 }
