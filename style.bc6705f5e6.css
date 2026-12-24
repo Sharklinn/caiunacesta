@@ -1,7 +1,7 @@
 /* Caiu na Cesta · vitrine (Kit 02). Mobile primeiro.
    Movimento: transições curtas em transform/opacity, curva forte de saída, nada em ações de teclado. */
-@font-face{font-family:Fredoka;src:url(marca/fredoka.woff2) format('woff2');font-weight:600;font-display:optional}
-@font-face{font-family:Nunito;src:url(marca/nunito.woff2) format('woff2');font-weight:400 800;font-display:optional}
+@font-face{font-family:Fredoka;src:url(marca/fredoka.woff2?v=adb8901e08) format('woff2');font-weight:600;font-display:optional}
+@font-face{font-family:Nunito;src:url(marca/nunito.woff2?v=35f8c24867) format('woff2');font-weight:400 800;font-display:optional}
 :root{
   --petroleo:#0E3A40;--lima:#C6F135;--papel:#FBF7EE;--palha:#F1EADB;--branco:#fff;
   --tinta-2:#0E3A40b8;--linha:#0E3A401f;
@@ -53,7 +53,7 @@ main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 /* Achado do dia */
 #destaque{margin-top:1.1rem;min-height:38rem}
 [data-busca] #destaque{display:none}
-[data-busca] .vitrine{min-height:34rem}
+[data-busca] .vitrine{min-height:max(34rem,100svh)}
 /* Grupo sem itens não ocupa espaço nem antes de o JS chegar (evita layout shift) */
 .lista:has(#grade:empty),#sem-foto:has(#lista-sem-foto:empty),.lista:not(:has(#grade>:not([hidden]))),#sem-foto:not(:has(#lista-sem-foto>:not([hidden]))){display:none}
 .rotulo{font-size:1rem;margin-bottom:-.9rem;position:relative;z-index:2;padding-left:.9rem}
@@ -244,4 +244,57 @@ dialog button{min-height:2.75rem;border-radius:14px;border:0;background:var(--li
 }
 @media (prefers-contrast:more){
   :root{--tinta-2:#0E3A40;--linha:#0E3A4066}
+}
+
+/* ===== Primeira dobra compacta: vários produtos visíveis sem rolar =====
+   Achado do dia vira card horizontal; topo, busca e filtros mais baixos. */
+.publi{padding:.45rem 1rem .5rem;line-height:1.35}
+.topo{padding-top:.8rem;padding-bottom:0;align-items:center}
+.marca img{width:clamp(9.5rem,40vw,12.5rem)}
+.chamada{order:0;flex-basis:100%;font-size:1.0625rem;line-height:1.25;margin:.35rem 0 0}
+.lema{display:none}
+.busca{padding-top:calc(.55rem + env(safe-area-inset-top,0px));padding-bottom:.6rem;margin-top:.2rem}
+.busca label{font-size:.875rem;margin-bottom:.3rem}
+.campo input{height:3rem;font-size:1.125rem}
+.dica{display:none}
+.filtros{margin-top:.35rem}
+.filtros button{min-height:2.25rem}
+#destaque{margin-top:.9rem;min-height:12.9rem}
+/* Até os dados chegarem, a vitrine segura a altura de uma tela: o rodapé não aparece e depois desce (layout shift) */
+html:not(.carregado) .vitrine{min-height:120svh}
+.rotulo{margin-bottom:-.75rem}
+.adesivo{padding:.4rem .6rem;font-size:.75rem}
+/* destaque horizontal */
+.grade-destaque .card{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}
+.grande .foto{margin:.5rem 0 .5rem .5rem;aspect-ratio:1;border-radius:14px;align-self:start}
+.grande .texto{padding:.7rem .8rem .8rem;gap:.3rem}
+.grande .num{font-size:.75rem}
+.grande .nome{font-size:1.0625rem;line-height:1.15;letter-spacing:-.015em;-webkit-line-clamp:3}
+.grande .desc,.grande .detalhe{display:none}
+.grande .ir{min-height:2.5rem;font-size:.9375rem;margin-top:.35rem}
+.grande .rodape-card{padding-top:.15rem}
+.grande .com-ficha .ficha-grande,.grande .ficha-grande{font-size:clamp(1.6rem,8vw,2.4rem)}
+.lista{margin-top:1.1rem}
+.lista-topo{margin-bottom:.6rem}
+.lista-topo h2{font-size:1.375rem}
+@media (min-width:52rem){
+  .topo{flex-wrap:nowrap;align-items:flex-end;padding-top:1rem}
+  .marca img{width:12.5rem}
+  .chamada{order:0;flex-basis:auto;font-size:1.5rem;margin:0 0 .25rem 1.25rem;flex:1}
+  .busca{display:flex;align-items:center;gap:1rem;padding-top:.6rem;padding-bottom:.6rem}
+  .busca label{margin:0;white-space:nowrap;font-size:.9375rem}
+  .campo{flex:0 1 30rem}
+  #destaque{min-height:18.75rem}
+  .grade-destaque .card{grid-template-columns:16rem minmax(0,1fr);align-items:center}
+  .grande .foto{margin:.6rem;aspect-ratio:1;max-height:none}
+  .grande .texto{padding:1rem 1.6rem 1rem .6rem;gap:.45rem}
+  .grande .nome{font-size:1.625rem;line-height:1.08;letter-spacing:-.025em}
+  .grande .desc{display:block}
+  .grande .ir{max-width:20rem;min-height:2.75rem}
+  .grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem 1rem}
+  .grade .card:nth-child(3n of :not([hidden])),.grade .card:nth-last-child(1 of :not([hidden])):nth-child(3n+1 of :not([hidden])){grid-column:span 2}
+}
+@media (min-width:64rem){
+  .vitrine{margin-top:.4rem}
+  .sem-foto-col{top:7.5rem;margin-top:.9rem;max-height:calc(100dvh - 8.5rem)}
 }

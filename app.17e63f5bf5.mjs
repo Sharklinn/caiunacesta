@@ -62,11 +62,11 @@ function card(p,{rede,endpoint,rastreio,destaque=false}){
   }
   if(p.imagem){
     if(p.imagem.startsWith('img/')){
-      const b=p.imagem.replace('-800.webp','')
-      img.srcset=`${b}-400.webp 400w, ${b}-800.webp 800w`
+      const b=p.imagem.replace('-800.webp',''),v=p.versao?'?v='+p.versao:''
+      img.srcset=`${b}-400.webp${v} 400w, ${b}-800.webp${v} 800w`
       img.sizes=destaque?'(min-width: 52rem) 34rem, 92vw':'(min-width: 52rem) 16rem, 46vw'
     }
-    img.src=p.imagem
+    img.src=p.imagem+(p.versao?'?v='+p.versao:'')
     img.alt=p.alt
     img.width=800;img.height=800
     if(p.credito){const c=document.createElement('span');c.className='credito';c.textContent='foto: '+p.credito;foto.append(c)}
@@ -167,13 +167,13 @@ async function iniciar(){
   const dados=endpoint&&new URLSearchParams(location.search).get('dados')
   if(endpoint)alternador(dados)
   const [lista,rastreio]=await Promise.all([
-    fetch(dados?`fixtures/${dados}.json`:'catalogo.json').then(r=>r.json()),
-    fetch('rastreio.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
+    fetch(dados?`fixtures/${dados}.json`:'catalogo.e1afb08828.json').then(r=>r.json()),
+    fetch('rastreio.790c184d6d.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
   const ctx={rede,endpoint,rastreio}
   const plural=n=>`${n} ${new Intl.PluralRules('pt-BR').select(n)==='one'?'achado':'achados'}`
   const {fotos,semFoto}=agrupar(lista)
   if(!lista.length){
-    document.documentElement.classList.add('cesta-vazia')
+    document.documentElement.classList.add('cesta-vazia','carregado')
     $('#categorias').hidden=true
     $('#sem-foto').hidden=true
     const v=$('#vazio');v.hidden=false
@@ -238,6 +238,7 @@ async function iniciar(){
   const pedida=new URLSearchParams(location.search).get('achado')
   if(pedida)input.value=pedida
   mostrar()
+  document.documentElement.classList.add('carregado')
   // Entrada única (choreograph): o achado do dia lidera, a primeira fileira vem logo atrás.
   // A lista sem foto não entra: ela é apoio e já aparece pronta.
   if(!pedida){
