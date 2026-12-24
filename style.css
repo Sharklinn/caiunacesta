@@ -1,0 +1,55 @@
+@font-face{font-family:Fredoka;src:url(marca/fredoka.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Nunito;src:url(marca/nunito.woff2) format('woff2');font-weight:400 800;font-display:swap}
+:root{--petroleo:#0E3A40;--lima:#C6F135;--papel:#FBF7EE;--linha:#0E3A4022;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--petroleo);font:500 17px/1.5 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+aside{background:var(--petroleo);color:var(--papel);padding:12px 20px;font-size:14px;line-height:1.4;text-align:center}
+aside b{font-weight:700}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 16px;padding-top:22px;padding-bottom:6px}
+header a{display:block;line-height:0}header img{width:190px;height:auto}
+header span{justify-self:end;font-weight:700;font-size:14px;text-align:right}
+header label{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:var(--petroleo);color:var(--papel);border-radius:999px;padding:0 20px;margin-top:14px}
+header label:focus-within{outline:3px solid var(--petroleo);outline-offset:3px}
+header svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:18px;padding:15px 0}
+input::placeholder{color:var(--papel);opacity:.85}
+h1,h2{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,9vw,52px)}
+#hero{margin:30px 0 8px}#hero h1{margin-bottom:16px}
+#achados{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:38px 0 14px}
+#achados h1{font-size:clamp(28px,7vw,40px)}
+button,select{font:inherit;font-weight:700;color:var(--petroleo);background:none;border:2px solid var(--petroleo);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+#limpar{border:0;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+#categorias{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
+[aria-pressed=true]{background:var(--petroleo);color:var(--papel)}
+select{appearance:none;background:transparent}
+[hidden]{display:none!important}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px;min-height:120px}
+article{display:flex;flex-direction:column;gap:14px}
+.foto{border-radius:26px;overflow:hidden;line-height:0;aspect-ratio:320/190}
+.foto svg{width:100%;height:100%}
+.info{display:flex;flex-direction:column;gap:8px}
+h2{font-size:24px}
+.info p{margin:0}
+.preco{font-size:14px;opacity:.8}
+.comprar{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.comprar a,.comprar button{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:18px;background:var(--lima);color:var(--petroleo);border:0;border-radius:999px;padding:14px 20px}
+.comprar a:hover,.comprar button:hover{background:#d4f75e}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--petroleo);outline-offset:3px}
+small{font-size:14px;font-weight:700}
+.destaque h2{font-size:clamp(28px,7.5vw,40px)}
+.destaque .comprar a,.destaque .comprar button{font-size:21px;padding:18px 24px}
+footer{border-top:2px solid var(--linha);margin-top:56px;padding-top:26px;padding-bottom:40px;font-size:15px;display:grid;gap:4px}
+footer p{margin:6px 0 0;max-width:62ch}
+dialog{border:0;border-radius:24px;background:var(--papel);color:var(--petroleo);max-width:min(420px,90vw);padding:26px}
+dialog::backdrop{background:#0E3A40cc}
+dialog form{display:grid;gap:12px}
+@media (min-width:820px){
+  header{grid-template-columns:auto 1fr auto;padding-top:28px}
+  header label{grid-column:auto;grid-row:1;grid-column:3;margin:0;min-width:340px}
+  header span{justify-self:start}
+  .destaque{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center}
+  #categorias{flex:0 1 auto}
+}
