@@ -1,6 +1,10 @@
 {
-  "catalogo": "catalogo.e1afb08828.json",
+  "catalogo": "catalogo.a6219337a8.json",
   "rastreio": "rastreio.790c184d6d.json",
-  "css": "style.bc6705f5e6.css",
-  "js": "app.17e63f5bf5.mjs"
+  "legado": "legado.dce6dea06f.json",
+  "css": "style.89e567ef18.css",
+  "js/busca.mjs": "js/busca.9dc5383879.mjs",
+  "js/loja.mjs": "js/loja.523d0dc349.mjs",
+  "app.mjs": "app.f75cfc123f.mjs",
+  "js": "app.f75cfc123f.mjs"
 }
