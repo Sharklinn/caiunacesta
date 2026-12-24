@@ -1,0 +1,4 @@
+{
+  "_nota": "ID de rastreamento da Amazon por rede de origem (utm_source). Crie os IDs no painel Associados (Ferramentas > Gerenciar IDs de rastreamento) e preencha aqui; null usa o padrão. Assim o relatório da Amazon separa cliques e vendas por rede, sem contador próprio no site.",
+  "amazon": {"padrao": "caiunacesta-20", "tiktok": null, "youtube": null, "instagram": null, "facebook": null}
+}

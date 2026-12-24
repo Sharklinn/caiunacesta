@@ -2,12 +2,21 @@ import {ilustracao} from './pictos.mjs'
 
 export function origem(query){
   const rede=new URLSearchParams(query).get('utm_source')?.trim().toLowerCase()
-  return !rede?'direto':['youtube','tiktok','facebook'].includes(rede)?rede:'outra'
+  return !rede?'direto':['youtube','tiktok','facebook','instagram'].includes(rede)?rede:'outra'
 }
 export const numero=v=>'#'+String(v).padStart(3,'0')
 // Leva direto à loja. Registra o clique só quando há um endpoint (vitrine local).
-export function destino(a,p,rede,nav=navigator,endpoint='/clique'){
-  a.href=p.url??p.pagina
+// Troca o ID de rastreamento da Amazon pelo da rede de origem, quando houver um.
+export function comOrigem(url,loja,rede,rastreio={}){
+  const tag=loja==='Amazon'&&rastreio.amazon?.[rede]
+  if(!url||!tag)return url
+  const u=new URL(url)
+  if(!u.searchParams.has('tag'))return url
+  u.searchParams.set('tag',tag)
+  return u.href
+}
+export function destino(a,p,rede,nav=navigator,endpoint='/clique',rastreio={}){
+  a.href=comOrigem(p.url,p.loja,rede,rastreio)??p.pagina
   a.rel=(p.url?'sponsored ':'')+'nofollow noreferrer'
   a.textContent='Ver na '+p.loja
   if(!endpoint)return
@@ -35,6 +44,7 @@ async function iniciar(){
   const rede=origem(location.search)
   const endpoint=document.body.dataset.cliques||''
   const lista=await (await fetch('catalogo.json')).json()
+  const rastreio=await fetch('rastreio.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
   const grid=$('#lista'),hero=$('#hero'),dialog=$('dialog')
   $('#amazon').hidden=!lista.some(p=>p.loja==='Amazon'&&p.url)
   $('#aviso').hidden=!lista.some(p=>!p.url&&!p.pagina)
@@ -51,7 +61,7 @@ async function iniciar(){
     const alvo=p.url??p.pagina
     find('small').textContent=alvo?(p.url?'Link de afiliado · ':'Loja · ')+new URL(alvo).host:'Demonstração'
     const acao=document.createElement(alvo?'a':'button')
-    if(alvo)destino(acao,p,rede,navigator,endpoint)
+    if(alvo)destino(acao,p,rede,navigator,endpoint,rastreio)
     else{
       acao.textContent='Prévia '+p.loja
       acao.onclick=()=>{
