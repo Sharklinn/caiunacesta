@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://down-br.img.susercontent.com https://cf.shopee.com.br; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://down-br.img.susercontent.com https://cf.shopee.com.br; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Caiu na Cesta · achadinhos de casa e escritório</title>
 <meta name="description" content="Viu no vídeo? Busca pelo número. Achadinhos de casa e escritório com links de afiliado.">
 <meta name="theme-color" content="#FBF7EE">
@@ -12,7 +12,9 @@
 <meta property="og:image" content="https://sharklinn.github.io/caiunacesta/marca/compartilhar.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Caiu na Cesta: uma cesta com um achadinho caindo dentro">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sharklinn.github.io/caiunacesta/">
 <link rel="apple-touch-icon" href="marca/icone-256.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Achadinhos Caiu na Cesta","url":"https://sharklinn.github.io/caiunacesta/","itemListElement":[{"@type":"ListItem","position":1,"name":"Dispenser de detergente com porta-bucha","url":"https://shopee.com.br/product/408653169/20175025617","image":"https://sharklinn.github.io/caiunacesta/img/shopee/20175025617-800.webp"},{"@type":"ListItem","position":2,"name":"Rodo de pia dobrável com cabo de bambu","url":"https://shopee.com.br/product/775496126/23293105900","image":"https://sharklinn.github.io/caiunacesta/img/shopee/23293105900-800.webp"},{"@type":"ListItem","position":3,"name":"Kit 6 potes de vidro com tampa de bambu","url":"https://shopee.com.br/product/455103761/16400857293","image":"https://sharklinn.github.io/caiunacesta/img/shopee/16400857293-800.webp"},{"@type":"ListItem","position":4,"name":"Varal espiral de inox, kit com 2","url":"https://shopee.com.br/product/408653169/18598439331","image":"https://sharklinn.github.io/caiunacesta/img/shopee/18598439331-800.webp"},{"@type":"ListItem","position":5,"name":"Cesto organizador de rattan, tamanho P","url":"https://shopee.com.br/product/335891302/11123847437","image":"https://sharklinn.github.io/caiunacesta/img/shopee/11123847437-800.webp"},{"@type":"ListItem","position":6,"name":"Suporte de notebook dobrável","url":"https://www.amazon.com.br/dp/B086CB6BXW"},{"@type":"ListItem","position":7,"name":"Organizador modular de gaveta","url":"https://www.amazon.com.br/dp/B0CPTD7WH3"},{"@type":"ListItem","position":8,"name":"Organizador de pia compacto","url":"https://www.amazon.com.br/dp/B07KRKDPDH"},{"@type":"ListItem","position":9,"name":"Suporte de celular e tablet","url":"https://www.amazon.com.br/dp/B0FGRZ8K5N"},{"@type":"ListItem","position":10,"name":"Gancho adesivo 3M, 4 unidades","url":"https://www.amazon.com.br/dp/B07DXCX4DH"}]}</script>
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="marca/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="marca/nunito.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,6 +26,7 @@
 <header class="topo">
   <a href="./" class="marca" aria-label="Caiu na Cesta, início"><img src="marca/logo-compacta.svg" alt="Caiu na Cesta" width="553" height="164"></a>
   <p class="lema">achadinhos de casa<br>e escritório</p>
+  <h1 class="chamada">Os achadinhos dos vídeos, <span>num lugar só.</span></h1>
 </header>
 
 <form class="busca" role="search">
@@ -37,26 +40,65 @@
 </form>
 
 <main>
-  <section id="destaque" aria-labelledby="titulo-destaque">
-    <h2 id="titulo-destaque" class="rotulo"><span class="adesivo">caiu hoje</span></h2>
-  </section>
-
-  <section aria-labelledby="titulo-lista" class="lista">
-    <div class="lista-topo">
-      <h2 id="titulo-lista">Tá na cesta</h2>
-      <p id="contagem" class="contagem" aria-live="polite"></p>
+  <nav aria-label="Categorias"><div id="categorias" class="filtros" role="group" aria-label="Filtrar por categoria"></div></nav>
+  <div class="vitrine">
+    <div class="principal">
+      <section id="destaque" aria-labelledby="titulo-destaque">
+        <h2 id="titulo-destaque" class="rotulo"><span class="adesivo">caiu hoje</span></h2>
+      </section>
+      <section aria-labelledby="titulo-lista" class="lista">
+        <div class="lista-topo">
+          <h2 id="titulo-lista">Tá na cesta</h2>
+          <p id="contagem" class="contagem" aria-live="polite"></p>
+        </div>
+        <ul id="grade" class="grade"></ul>
+      </section>
+      <p id="vazio" class="vazio" role="status" hidden>Esse ainda não caiu na cesta. <b>Confere o número do vídeo</b> ou tenta pelo nome.</p>
     </div>
-    <div id="categorias" class="filtros" role="group" aria-label="Filtrar por categoria"></div>
-    <ul id="grade" class="grade"></ul>
-    <p id="vazio" class="vazio" hidden>Esse ainda não caiu na cesta. <b>Confere o número do vídeo</b> ou tenta pelo nome.</p>
-  </section>
+    <aside id="sem-foto" class="sem-foto-col" aria-labelledby="titulo-sem-foto">
+      <p class="sem-foto-kicker">foto chegando</p>
+      <h2 id="titulo-sem-foto">Também caiu na cesta</h2>
+      <p class="sem-foto-sub">Ainda sem foto, mas com o detalhe que importa. <span id="contagem-sem" class="contagem"></span></p>
+      <ol id="lista-sem-foto" class="lista-sem-foto"></ol>
+      <button type="button" id="ver-mais" class="ver-mais" hidden></button>
+    </aside>
+  </div>
 </main>
 
 <footer class="rodape">
-  <img src="marca/simbolo.svg" alt="" width="40" height="40">
-  <p>A gente mostra pra que serve e o detalhe que vale olhar antes de comprar. Preço, frete e estoque mudam rapidinho: confere sempre na loja.</p>
+  <div class="rodape-marca">
+    <img src="marca/simbolo.svg" alt="" width="40" height="40">
+    <p><b>Caiu na Cesta</b> mostra achadinhos de casa e escritório em vídeos curtos. A gente diz pra que serve e o detalhe que vale olhar antes de comprar.</p>
+  </div>
+  <section class="como" aria-labelledby="titulo-como">
+    <h2 id="titulo-como">Como funciona</h2>
+    <ol>
+      <li><b>Viu no vídeo?</b> Cada achado tem um número na tela. Digita ele na busca lá em cima.</li>
+      <li><b>Escolhe na loja.</b> O botão leva pra página do produto na Amazon ou na Shopee. Preço, frete e estoque são os de lá.</li>
+      <li><b>Link de afiliado.</b> Se você comprar por ele, a gente pode ganhar uma comissão, sem custo a mais pra você.</li>
+    </ol>
+  </section>
+  <section class="faq" aria-labelledby="titulo-faq">
+    <h2 id="titulo-faq">Perguntas rápidas</h2>
+    <details><summary>O preço daqui é o mesmo da loja?</summary><p>O que vale é o preço da loja na hora da compra. Quando a gente mostra um valor, ele foi conferido no dia indicado e pode ter mudado.</p></details>
+    <details><summary>Vocês testam os produtos?</summary><p>Não. A gente mostra o que a página do produto e as avaliações dizem e aponta o detalhe que costuma pegar: medida, limite de peso, tamanho.</p></details>
+    <details><summary>Por que alguns achados estão sem foto?</summary><p>Só usamos foto que o programa de afiliados libera. Enquanto ela não chega, o achado fica na lista ao lado com o dado que importa.</p></details>
+    <details><summary>Vocês guardam meus dados?</summary><p>Não. A vitrine não usa cookies nem rastreadores. Quem cuida da compra é a loja.</p></details>
+  </section>
+  <p class="contato">Contato: o e-mail da marca chega junto com o domínio caiunacesta.com.br. Até lá, fala com a gente pelos perfis.</p>
 </footer>
 
+<template id="tpl-linha">
+  <li class="linha">
+    <span class="linha-num"></span>
+    <div class="linha-txt">
+      <h3 class="linha-nome"></h3>
+      <p class="linha-dado"></p>
+      <p class="linha-prova"></p>
+    </div>
+    <a class="linha-ir"></a>
+  </li>
+</template>
 <template id="tpl-card">
   <li class="card">
     <div class="foto"><img alt="" decoding="async"></div>

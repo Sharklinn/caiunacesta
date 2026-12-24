@@ -126,6 +126,40 @@ function alternador(atual){
   }
   document.body.append(nav)
 }
+// Regra de agrupamento: com foto oficial (imagem + alt), vai para a grade de cards grandes;
+// sem foto, vai para a lista lateral. Para a Amazon subir para a grade, basta preencher
+// "imagem" e "alt" no catalogo.json.
+export const temFoto=p=>Boolean(p.imagem&&p.alt?.trim())
+export function agrupar(lista){
+  const fotos=[],semFoto=[]
+  for(const p of lista)(temFoto(p)?fotos:semFoto).push(p)
+  return {fotos,semFoto}
+}
+// Linha da lista sem foto: número, nome, dado real em destaque, prova social e botão.
+function linha(p,{rede,endpoint,rastreio}){
+  const el=$('#tpl-linha').content.firstElementChild.cloneNode(true)
+  const q=s=>el.querySelector(s)
+  q('.linha-num').textContent=String(p.video).padStart(3,'0')
+  q('.linha-num').setAttribute('aria-label','achado número '+p.video)
+  q('.linha-nome').textContent=p.nome
+  const dado=q('.linha-dado')
+  if(p.ficha){const b=document.createElement('b');b.textContent=p.ficha.grande;dado.append(b,' '+p.ficha.legenda)}
+  else dado.textContent=p.descricao
+  if(p.prova){
+    const nota=Math.floor(p.prova.nota*10)/10
+    q('.linha-prova').innerHTML='<span aria-hidden="true">★</span> '
+    q('.linha-prova').append(`${nota.toLocaleString('pt-BR',{minimumFractionDigits:1})} · ${compacto(p.prova.qtd)} ${p.prova.rotulo}`)
+    q('.linha-prova').setAttribute('aria-label',`Nota ${p.prova.nota.toLocaleString('pt-BR')} de 5, ${p.prova.qtd.toLocaleString('pt-BR')} ${p.prova.rotulo} na ${p.loja}`)
+  }else q('.linha-prova').remove()
+  const a=q('.linha-ir')
+  if(p.url??p.pagina){
+    destino(a,p,rede,navigator,endpoint,rastreio)
+    a.target='_blank'
+    a.innerHTML=`<span>Ver na ${p.loja}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>`
+  }else a.remove()
+  return el
+}
+
 async function iniciar(){
   const rede=origem(location.search)
   const endpoint=document.body.dataset.cliques||''
@@ -137,37 +171,59 @@ async function iniciar(){
     fetch('rastreio.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
   const ctx={rede,endpoint,rastreio}
   const plural=n=>`${n} ${new Intl.PluralRules('pt-BR').select(n)==='one'?'achado':'achados'}`
+  const {fotos,semFoto}=agrupar(lista)
   if(!lista.length){
     document.documentElement.classList.add('cesta-vazia')
     $('#categorias').hidden=true
+    $('#sem-foto').hidden=true
     const v=$('#vazio');v.hidden=false
     v.innerHTML='A cesta tá vazia agora. <b>Volta daqui a pouco</b> que achadinho novo cai toda semana.'
     return
   }
-  const [dia,...resto]=lista
+  const [dia,...resto]=fotos
   const destaque=$('#destaque')
   const ul=document.createElement('ul');ul.className='grade-destaque'
-  ul.append(card(dia,{...ctx,destaque:true}));destaque.append(ul)
-  // Cards montados uma vez; filtrar só mostra e esconde (sem recriar imagens nem pular layout).
-  const cards=new Map(lista.map(p=>[p.id,card(p,ctx)]))
-  const grade=$('#grade')
-  for(const p of resto)grade.append(cards.get(p.id))
-  let categoria=''
+  if(dia)ul.append(card(dia,{...ctx,destaque:true}));destaque.append(ul)
+  if(!dia)document.documentElement.classList.add('sem-destaque')
+  // Montados uma vez; filtrar só reordena e esconde (sem recriar imagens nem pular layout).
+  const cards=new Map(fotos.map(p=>[p.id,card(p,ctx)]))
+  const linhas=new Map(semFoto.map(p=>[p.id,linha(p,ctx)]))
+  const grade=$('#grade'),listaSem=$('#lista-sem-foto')
+  // interrupt-ui: tudo fica montado na ordem do catálogo e o filtro só liga e desliga hidden.
+  // Reinserir nós reiniciaria a animação de entrada do zero no meio do caminho.
+  grade.append(...cards.values());listaSem.append(...linhas.values())
+  let categoria='',todos=false
+  const LIMITE=8
+  const verMais=$('#ver-mais')
+  verMais.onclick=()=>{todos=true;mostrar();listaSem.querySelectorAll('.linha:not([hidden])')[LIMITE]?.querySelector('a')?.focus()}
   const input=$('#q'),limpar=$('#limpar')
   function mostrar(){
     const busca=input.value.trim()
     const ativo=Boolean(busca||categoria)
-    const itens=ativo?filtrar(lista,{busca,categoria}):resto
-    const visiveis=new Set(itens.map(p=>p.id))
-    grade.replaceChildren(...(ativo?itens:resto).map(p=>cards.get(p.id)))
-    for(const [id,el] of cards)el.hidden=!visiveis.has(id)
-    destaque.hidden=ativo
+    const achados=ativo?filtrar(lista,{busca,categoria}):lista
+    const g=agrupar(achados)
+    const naGrade=ativo?g.fotos:resto
+    const naGradeIds=new Set(naGrade.map(p=>p.id)),naListaIds=new Set(g.semFoto.map(p=>p.id))
+    for(const [id,el] of cards)el.hidden=!naGradeIds.has(id)
+    // Lista longa (break-ui): sem busca, mostra os 8 primeiros e um botão para o resto.
+    let mostrados=0
+    for(const [id,el] of linhas){
+      const entra=naListaIds.has(id)&&(ativo||todos||mostrados<LIMITE)
+      if(entra)mostrados++
+      el.hidden=!entra
+    }
+    const sobra=g.semFoto.length-mostrados
+    verMais.hidden=sobra<=0
+    verMais.textContent=`Ver mais ${sobra} ${sobra===1?'achado':'achados'} sem foto`
+    destaque.hidden=ativo||!dia
     if(!ativo)delete document.documentElement.dataset.busca
     limpar.hidden=!busca
-    // Só com o achado do dia e sem busca, a grade some em vez de mostrar "não achei".
-    $('.lista').hidden=!ativo&&resto.length===0
-    $('#vazio').hidden=itens.length>0
-    $('#contagem').textContent=itens.length?plural(ativo?itens.length:lista.length):''
+    $('.lista').hidden=naGrade.length===0
+    $('#sem-foto').hidden=g.semFoto.length===0
+    $('#vazio').hidden=achados.length>0
+    $('#contagem').textContent=g.fotos.length?plural(g.fotos.length)+' com foto':''
+    $('#contagem-sem').textContent=g.semFoto.length?plural(g.semFoto.length):''
+    $('#titulo-lista').textContent=ativo?'Achei aqui':'Tá na cesta'
     for(const b of document.querySelectorAll('#categorias button'))b.setAttribute('aria-pressed',String(b.value===categoria))
   }
   for(const cat of ['',...new Set(lista.map(p=>p.categoria))]){
@@ -183,9 +239,10 @@ async function iniciar(){
   if(pedida)input.value=pedida
   mostrar()
   // Entrada única (choreograph): o achado do dia lidera, a primeira fileira vem logo atrás.
-  // Some depois de tocar uma vez, para não repetir quando a grade é filtrada.
+  // A lista sem foto não entra: ela é apoio e já aparece pronta.
   if(!pedida){
-    const elenco=[[ul.firstElementChild,0,10],[grade.children[0],60,6],[grade.children[1],100,6]]
+    const [g1,g2]=[...grade.children].filter(el=>!el.hidden)
+    const elenco=[[ul.firstElementChild,0,10],[g1,60,6],[g2,100,6]]
     for(const [el,atraso,sobe] of elenco){
       if(!el)continue
       el.style.setProperty('--atraso',atraso+'ms');el.style.setProperty('--sobe',sobe+'px')

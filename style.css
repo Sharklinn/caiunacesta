@@ -11,27 +11,31 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
+button,.ir,.linha-ir,.filtros button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--papel);color:var(--petroleo);font:500 1rem/1.5 Nunito,ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 img{display:block;max-width:100%}
-h2,h3{margin:0;font-family:Fredoka,Nunito,ui-rounded,system-ui,sans-serif;font-weight:600}
+h1,h2,h3{margin:0;font-family:Fredoka,Nunito,ui-rounded,system-ui,sans-serif;font-weight:600}
 p{margin:0}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--petroleo);outline-offset:3px;border-radius:12px}
 
 /* Aviso de publicidade: sempre visível, discreto e legível */
-.publi{background:var(--petroleo);color:#FBF7EEe0;font-size:.8125rem;line-height:1.45;padding:.6rem 1.25rem .65rem;text-align:center;text-wrap:balance}
+.publi{background:var(--petroleo);color:#FBF7EEe6;font-size:.875rem;line-height:1.45;padding:.6rem 1.25rem .65rem;text-align:center;text-wrap:balance}
 .selo-publi{display:inline-block;background:var(--lima);color:var(--petroleo);font-weight:800;font-size:.6875rem;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:.05rem .4rem;margin-right:.3rem;transform:rotate(-3deg) translateY(-1px)}
 
 /* Topo: logo compacta grande, lema pequeno */
-.topo{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:1.4rem 1.25rem .2rem;max-width:72rem;margin:0 auto}
+.topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.6rem 1rem;padding:1.4rem 1.25rem .2rem;max-width:72rem;margin:0 auto}
 .marca{display:block;line-height:0;border-radius:12px}
 .marca img{width:clamp(13.5rem,60vw,16rem);height:auto}
+.chamada{order:3;flex-basis:100%;font-size:clamp(1.375rem,6vw,1.75rem);line-height:1.12;letter-spacing:-.02em;margin:.6rem 0 0;text-wrap:balance}
+.chamada span{color:#0E3A40a6}
 .lema{font-size:.75rem;font-weight:700;line-height:1.3;text-align:right;color:var(--tinta-2);padding-bottom:.4rem;white-space:nowrap}
 
 /* Busca pelo número: a primeira ação, fica presa no topo ao rolar */
-.busca{position:sticky;top:0;z-index:5;padding:.9rem 1.25rem 1rem;margin-top:.6rem;background:#FBF7EEd6;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-.busca>*{max-width:40rem;margin-inline:auto}
+.busca{position:sticky;top:0;z-index:5;padding:calc(.9rem + env(safe-area-inset-top,0px)) max(1.25rem,calc((100% - 72rem)/2 + 1.25rem)) 1rem;margin-top:.6rem;background:#FBF7EEd6;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.busca>*{max-width:40rem}
 .busca label{display:block;font-size:.9375rem;margin-bottom:.45rem}
 .busca label b{font-weight:800}
 .campo{position:relative;display:flex;align-items:center;background:var(--branco);border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--linha),var(--sombra);transition:box-shadow 180ms ease}
@@ -42,14 +46,16 @@ p{margin:0}
 .campo input::-webkit-search-cancel-button{display:none}
 .limpar{width:2.75rem;height:2.75rem;margin-right:.35rem;border:0;border-radius:12px;background:var(--palha);color:var(--petroleo);font:700 1.25rem/1 Nunito,sans-serif;cursor:pointer;transition:transform 160ms var(--ease-out)}
 .limpar:active{transform:scale(.94)}
-.dica{font-size:.8125rem;color:var(--tinta-2);margin-top:.45rem}
+.dica{font-size:.875rem;color:var(--tinta-2);margin-top:.45rem}
 
 main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 
 /* Achado do dia */
 #destaque{margin-top:1.1rem;min-height:38rem}
 [data-busca] #destaque{display:none}
-[data-busca] .lista{min-height:34rem}
+[data-busca] .vitrine{min-height:34rem}
+/* Grupo sem itens não ocupa espaço nem antes de o JS chegar (evita layout shift) */
+.lista:has(#grade:empty),#sem-foto:has(#lista-sem-foto:empty),.lista:not(:has(#grade>:not([hidden]))),#sem-foto:not(:has(#lista-sem-foto>:not([hidden]))){display:none}
 .rotulo{font-size:1rem;margin-bottom:-.9rem;position:relative;z-index:2;padding-left:.9rem}
 .adesivo{display:inline-block;background:var(--lima);color:var(--petroleo);font:800 .8125rem/1 Nunito,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:.5rem .7rem;border-radius:10px;transform:rotate(-4deg);box-shadow:0 6px 14px -8px #0E3A4080}
 .grade-destaque{list-style:none;margin:0;padding:0}
@@ -62,7 +68,7 @@ main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 .foto img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 240ms var(--ease-out),transform 200ms var(--ease-out)}
 .foto img.ok{opacity:1}
 .credito{position:absolute;left:.5rem;bottom:.5rem;max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.6875rem;font-weight:700;color:var(--petroleo);background:#FBF7EEd9;border-radius:6px;padding:.1rem .4rem;pointer-events:none}
-.prova{font-size:.8125rem;font-weight:700;line-height:1.3;color:var(--petroleo);font-variant-numeric:tabular-nums}
+.prova{font-size:.875rem;font-weight:700;line-height:1.3;color:var(--petroleo);font-variant-numeric:tabular-nums}
 .prova span{color:#C08A1E}
 /* Sem foto: cartão tipográfico com o número, nunca um buraco */
 .sem-foto .foto{display:grid;place-items:center;background:var(--palha)}
@@ -92,6 +98,49 @@ main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 .ir::after{content:"";position:absolute;inset:0;border-radius:22px}
 .ir:focus-visible{outline:0}
 
+
+/* Achados sem foto: lista numerada sobre faixa palha, apoio da grade de fotos */
+.vitrine{display:grid;gap:2.75rem}
+.principal{min-width:0}
+.sem-foto-col{background:var(--palha);border-radius:22px;padding:1.25rem 1.1rem .6rem;align-self:start}
+.sem-foto-kicker{font-size:.6875rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2)}
+.sem-foto-col h2{font-size:1.375rem;letter-spacing:-.02em;line-height:1.1;margin-top:.2rem}
+.sem-foto-sub{font-size:.875rem;color:var(--tinta-2);margin-top:.35rem}
+.sem-foto-sub .contagem{display:inline;font-weight:800}
+.sem-foto-sub .contagem:not(:empty)::before{content:"· "}
+.lista-sem-foto{list-style:none;margin:.9rem 0 0;padding:0}
+.ver-mais{display:block;width:100%;min-height:2.75rem;margin:.4rem 0 .7rem;border:0;border-radius:14px;background:var(--branco);color:var(--petroleo);font:800 .875rem/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 0 0 1px #0E3A401a;transition:transform 140ms var(--ease-out)}
+.ver-mais:active{transform:scale(.98)}
+.linha{position:relative;display:grid;grid-template-columns:3.1rem minmax(0,1fr);grid-template-areas:"num txt" "num ir";column-gap:.75rem;row-gap:.5rem;padding:.95rem .5rem .95rem .25rem;border-top:1px solid #0E3A401a;min-height:4.5rem;border-radius:14px;transition:background-color 160ms ease}
+.linha:nth-child(1 of :not([hidden])){border-top-color:transparent}
+.linha-num{grid-area:num;font:600 1.5rem/1 Fredoka,Nunito,sans-serif;letter-spacing:-.03em;color:#0E3A40b3;font-variant-numeric:tabular-nums;padding-top:.15rem}
+.linha-txt{grid-area:txt;display:grid;gap:.2rem;min-width:0}
+.linha-nome{font-size:1rem;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.linha-dado{font-size:.875rem;color:var(--tinta-2);line-height:1.35}
+.linha-dado b{font:600 1.0625rem/1 Fredoka,Nunito,sans-serif;color:var(--petroleo);letter-spacing:-.01em}
+.linha-prova{font-size:.875rem;font-weight:700;color:var(--petroleo);font-variant-numeric:tabular-nums}
+.linha-prova span{color:#C08A1E}
+.linha-ir{grid-area:ir;justify-self:start;display:inline-flex;align-items:center;gap:.3rem;min-height:2.25rem;padding:0 .8rem;border-radius:999px;background:var(--branco);color:var(--petroleo);font:800 .8125rem/1 Nunito,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 1px #0E3A401a;transition:transform 160ms var(--ease-out)}
+.linha-ir svg{width:.875rem;height:.875rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms var(--ease-out)}
+.linha-ir::after{content:"";position:absolute;inset:0;border-radius:14px}
+.linha-ir:focus-visible{outline:0}
+.linha:focus-within{box-shadow:0 0 0 2px var(--petroleo)}
+.linha:active{background:#FBF7EEb3}
+.linha:active .linha-ir{transform:scale(.97)}
+
+
+/* Linha compacta: o botão divide a linha com a prova social (a partir de 22,5rem) */
+@media (min-width:22.5rem){
+  .linha{grid-template-columns:2.6rem minmax(0,1fr) auto;grid-template-areas:"num nome nome" "num dado dado" "num prova ir";row-gap:.2rem;padding:.8rem .4rem .8rem .2rem;min-height:0}
+  .linha-txt{display:contents}
+  .linha-nome{grid-area:nome}
+  .linha-dado{grid-area:dado}
+  .linha-prova{grid-area:prova;align-self:center}
+  .linha-ir{margin-top:.15rem;min-height:2.25rem;padding:0 .7rem}
+  .linha-num{font-size:1.25rem}
+}
+@media (max-width:51.99rem){.lema{display:none}}
+
 /* Destaque: maior, com o botão em lima */
 .grande .foto{margin:.6rem .6rem 0;border-radius:18px}
 .grande .texto{padding:1.1rem 1.15rem 1.25rem;gap:.5rem}
@@ -102,25 +151,37 @@ main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 
 /* Grade: 2 colunas; a cada três, um card largo e horizontal quebra o ritmo */
 .lista{margin-top:2.6rem}
+.lista-topo{margin-bottom:1rem}
+.sem-destaque #destaque{display:none}
+.sem-destaque .lista{margin-top:1.4rem}
 .lista-topo{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
 .lista-topo h2{font-size:1.75rem;letter-spacing:-.02em;line-height:1.1}
 .contagem{font-size:.8125rem;font-weight:700;color:var(--tinta-2);min-width:5rem;text-align:right}
-.filtros{display:flex;gap:.45rem;overflow-x:auto;margin:.9rem -1.25rem 1.1rem;padding:.2rem 1.25rem;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent)}
+.filtros{display:flex;gap:.45rem;overflow-x:auto;min-height:2.9rem;box-sizing:border-box;margin:1rem -1.25rem 0;padding:.2rem 1.25rem;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent)}
 .filtros::-webkit-scrollbar{display:none}
 .filtros button{flex:none;min-height:2.5rem;padding:0 1rem;border-radius:999px;border:1.5px solid var(--linha);background:var(--branco);color:var(--petroleo);font:800 .875rem/1 Nunito,sans-serif;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,transform 140ms var(--ease-out)}
 .filtros button:active{transform:scale(.96)}
 .filtros button[aria-pressed="true"]{background:var(--petroleo);border-color:var(--petroleo);color:var(--papel)}
 .grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem .75rem}
 .grade .desc,.grade .detalhe{display:none}
-.grade .card:nth-child(3n),.grade .card:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:44% 1fr}
-.grade .card:nth-child(3n) .foto,.grade .card:last-child:nth-child(3n+1) .foto{margin:.5rem 0 .5rem .5rem;aspect-ratio:auto;min-height:11rem}
-.grade .card:nth-child(3n) .desc,.grade .card:last-child:nth-child(3n+1) .desc{display:block;font-size:.875rem}
-.grade .card:nth-child(3n).sem-foto .foto{background:var(--lima)}
-.grade .card:nth-child(3n).sem-foto .foto::after{background:var(--petroleo)}
+.grade .card:nth-child(3n of :not([hidden])),.grade .card:nth-last-child(1 of :not([hidden])):nth-child(3n+1 of :not([hidden])){grid-column:1/-1;display:grid;grid-template-columns:44% 1fr}
+.grade .card:nth-child(3n of :not([hidden])) .foto,.grade .card:nth-last-child(1 of :not([hidden])):nth-child(3n+1 of :not([hidden])) .foto{margin:.5rem 0 .5rem .5rem;aspect-ratio:auto;min-height:11rem}
+.grade .card:nth-child(3n of :not([hidden])) .desc,.grade .card:nth-last-child(1 of :not([hidden])):nth-child(3n+1 of :not([hidden])) .desc{display:block;font-size:.875rem}
+.grade .card:nth-child(3n of :not([hidden])).sem-foto .foto{background:var(--lima)}
+.grade .card:nth-child(3n of :not([hidden])).sem-foto .foto::after{background:var(--petroleo)}
 .cesta-vazia #destaque{display:none}
+.vazio{margin-top:1.4rem}
 .vazio{background:var(--branco);border-radius:22px;padding:1.4rem 1.2rem;box-shadow:var(--sombra);font-size:1rem;text-wrap:balance}
 
-.rodape{max-width:72rem;margin:3.5rem auto 0;padding:1.6rem 1.25rem 2.6rem;border-top:1px solid var(--linha);display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;font-size:.875rem;color:var(--tinta-2)}
+.rodape{max-width:72rem;margin:3.5rem auto 0;padding:2rem 1.25rem 3rem;border-top:1px solid var(--linha);display:grid;gap:2rem;font-size:.9375rem;line-height:1.55;color:var(--petroleo)}
+.rodape h2{font-size:1.125rem;letter-spacing:-.01em;margin-bottom:.6rem}
+.rodape-marca{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:start;max-width:40rem}
+.como ol{margin:0;padding-left:1.2rem;display:grid;gap:.5rem;max-width:40rem}
+.faq details{border-top:1px solid var(--linha);max-width:40rem}
+.faq details:last-child{border-bottom:1px solid var(--linha)}
+.faq summary{cursor:pointer;font-weight:800;padding:.85rem 0;list-style-position:inside;min-height:2.75rem}
+.faq details p{padding:0 0 .9rem;color:var(--tinta-2)}
+.contato{font-size:.875rem;color:var(--tinta-2)}
 dialog{border:0;border-radius:22px;background:var(--papel);color:var(--petroleo);max-width:min(26rem,90vw);padding:1.5rem;box-shadow:var(--sombra-alta)}
 dialog::backdrop{background:#0E3A40b3}
 dialog form{display:grid;gap:.75rem}
@@ -133,6 +194,8 @@ dialog button{min-height:2.75rem;border-radius:14px;border:0;background:var(--li
   .card:hover .foto img.ok{transform:scale(1.03)}
   .card:hover .ir svg{transform:translate(2px,-2px)}
   .grade .card:hover .ir{background:var(--palha)}
+  .linha:hover{background:#FBF7EE99}
+  .linha:hover .linha-ir svg{transform:translate(2px,-2px)}
   .grande:hover .ir{background:#D4F75E}
   .filtros button:hover{border-color:#0E3A4059}
 }
@@ -143,27 +206,35 @@ dialog button{min-height:2.75rem;border-radius:14px;border:0;background:var(--li
 
 /* Telas bem estreitas: o card largo empilha, senão a coluna de texto fica estreita demais */
 @media (max-width:22.5rem){
-  .grade .card:nth-child(3n),.grade .card:last-child:nth-child(3n+1){display:flex}
-  .grade .card:nth-child(3n) .foto,.grade .card:last-child:nth-child(3n+1) .foto{margin:.5rem .5rem 0;aspect-ratio:16/10;min-height:0}
+  .grade .card:nth-child(3n of :not([hidden])),.grade .card:nth-last-child(1 of :not([hidden])):nth-child(3n+1 of :not([hidden])){display:flex}
+  .grade .card:nth-child(3n of :not([hidden])) .foto,.grade .card:nth-last-child(1 of :not([hidden])):nth-child(3n+1 of :not([hidden])) .foto{margin:.5rem .5rem 0;aspect-ratio:16/10;min-height:0}
   .grade .ir{font-size:.875rem}
 }
 @media (min-width:52rem){
   .topo{padding-top:2rem}
   .marca img{width:18.75rem}
   .lema{font-size:.9375rem}
-  .busca{padding-inline:2rem}
+  .chamada{font-size:2rem}
+  .rodape{grid-template-columns:1fr 1fr;column-gap:3rem;padding-inline:2rem}
+  .rodape-marca,.contato{grid-column:1/-1}
+  .busca{padding-inline:max(2rem,calc((100% - 72rem)/2 + 2rem))}
   main{padding:0 2rem}
   #destaque{min-height:30rem}
   .grade-destaque .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
   .grande .foto{margin:.75rem;aspect-ratio:5/4;max-height:27rem}
   .grande .texto{padding:1.5rem 2rem 1.5rem .75rem;gap:.7rem}
-  .grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem 1.1rem}
-  .grade .card:nth-child(3n),.grade .card:last-child:nth-child(3n+1){grid-column:span 2}
+  .grade{gap:2rem 1.1rem}
   .filtros{margin-inline:0;padding-inline:0}
+}
+@media (min-width:64rem){
+  .vitrine{grid-template-columns:minmax(0,1fr) 24rem;gap:2.25rem;margin-top:1.1rem}
+  .sem-foto-col{position:sticky;top:10.5rem;margin-top:1.1rem;max-height:calc(100dvh - 11.5rem);overflow-y:auto;overscroll-behavior:contain}
+
+  .grade-destaque .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .card,.card:active,.card:hover,.ir,.filtros button,.limpar{transform:none!important}
+  .card,.card:active,.card:hover,.ir,.filtros button,.limpar,.linha-ir,.linha-ir svg{transform:none!important}
   .foto img,.card:hover .foto img.ok{transform:none!important}
   .entrada{animation-name:aparece}
   @keyframes aparece{from{opacity:0}}
