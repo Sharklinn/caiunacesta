@@ -44,21 +44,24 @@ mark{background:#C6F13599;color:inherit;border-radius:4px;padding:0 .1em}
 .campo{position:relative;display:flex;align-items:center;background:var(--branco);border-radius:16px;max-width:40rem;transition:box-shadow 180ms ease}
 .campo:focus-within{box-shadow:0 0 0 3px var(--lima)}
 .lupa{width:1.25rem;height:1.25rem;margin-left:.95rem;flex:none;fill:none;stroke:var(--petroleo);stroke-width:2.4;stroke-linecap:round;opacity:.6}
-.campo input{flex:1;min-width:0;height:3rem;border:0;outline:0;background:none;color:var(--petroleo);padding:0 .6rem;font:600 1.125rem/1 Fredoka,Nunito,sans-serif}
+.campo input{flex:1;min-width:0;height:2.75rem;border:0;outline:0;background:none;color:var(--petroleo);padding:0 .6rem;font:600 1.125rem/1 Fredoka,Nunito,sans-serif}
 .campo input::placeholder{color:#0E3A4073}
 .campo input::-webkit-search-cancel-button{display:none}
-.limpar{width:2.5rem;height:2.5rem;margin-right:.3rem;border:0;border-radius:12px;background:var(--palha);color:var(--petroleo);font:700 1.25rem/1 Nunito,sans-serif;cursor:pointer;transition:transform 160ms var(--ease-out)}
+.limpar{width:2.25rem;height:2.25rem;margin-right:.3rem;border:0;border-radius:12px;background:var(--palha);color:var(--petroleo);font:700 1.25rem/1 Nunito,sans-serif;cursor:pointer;transition:transform 160ms var(--ease-out)}
 .limpar:active{transform:scale(.94)}
 @media (min-width:52rem){
   .publi{font-size:.8125rem}
-  .palco{grid-template-columns:auto 1fr auto;padding-top:1.1rem;padding-bottom:.5rem}
-  .logo{width:14.5rem}
-  .marca{grid-column:1;grid-row:1}
-  .frase{grid-column:2;grid-row:1;font-size:2rem;margin-left:1rem}
+  /* mesma margem e largura do conteúdo (main: 72rem com 2rem de respiro) */
+  .palco,.busca{padding-inline:max(2rem,calc((100% - 72rem)/2 + 2rem))}
+  /* logo | promessa no eixo | contador: os dois lados com o mesmo peso */
+  .palco{grid-template-columns:1fr auto 1fr;column-gap:1.5rem;padding-top:1.1rem;padding-bottom:.5rem}
+  .logo{width:clamp(11rem,16vw,14.5rem)}
+  .marca{grid-column:1;grid-row:1;justify-self:start}
+  .frase{grid-column:2;grid-row:1;font-size:clamp(1.5rem,2.3vw,2rem);text-align:center}
   .contador{grid-column:3;min-width:10.75rem} /* largura fixa: o texto da busca não empurra a frase */
-  .busca{display:flex;align-items:center;gap:1rem;padding-top:.5rem}
-  .busca label{margin:0;white-space:nowrap;font-size:.9375rem}
-  .campo{flex:0 1 32rem}
+  /* busca do tamanho de uma busca: o campo no eixo da página, o rótulo à esquerda dele */
+  .busca{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem) minmax(0,1fr);align-items:center;gap:1rem;padding-top:.5rem}
+  .busca label{justify-self:end;margin:0;text-align:right;font-size:.9375rem}
   /* marca-d'água discreta da cesta */
   .palco::after{content:"";position:absolute;right:-3rem;bottom:-5rem;width:14rem;aspect-ratio:1;pointer-events:none;opacity:.05;
   background:url(marca/simbolo.svg?v=b09454f23e) center/contain no-repeat;filter:brightness(9) grayscale(1);transform:rotate(-12deg)}
@@ -71,6 +74,9 @@ mark{background:#C6F13599;color:inherit;border-radius:4px;padding:0 .1em}
 main{max-width:72rem;margin:0 auto;padding:0 1.25rem}
 .filtros{display:flex;gap:.45rem;overflow-x:auto;min-height:2.7rem;margin:.4rem -1.25rem 0;padding:.3rem 1.25rem;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 2.5rem),transparent)}
 .filtros::-webkit-scrollbar{display:none}
+/* centrados no eixo da página; as margens automáticas deixam rolar sem cortar o primeiro quando não cabem */
+.filtros>:first-child{margin-left:auto}
+.filtros>:last-child{margin-right:auto}
 .filtros button{flex:none;min-height:2.25rem;padding:0 1rem;border-radius:999px;border:1.5px solid var(--linha);background:var(--branco);color:var(--petroleo);font:800 .875rem/1 Nunito,sans-serif;cursor:pointer;transition:background-color 160ms ease,border-color 160ms ease,transform 140ms var(--ease-out)}
 .filtros button:active{transform:scale(.96)}
 .filtros button[aria-pressed="true"]{background:var(--petroleo);border-color:var(--petroleo);color:var(--papel)}
@@ -175,7 +181,7 @@ html:not(.carregado) .vitrine{min-height:120svh}
 }
 @media (min-width:52rem){
   main{padding:0 2rem}
-  .filtros{margin-inline:0;padding-inline:0}
+  .filtros{margin-inline:0;padding-inline:0;-webkit-mask-image:none;mask-image:none}
   #destaque{min-height:19.25rem}
   .grade-destaque .card{display:grid;grid-template-columns:16rem minmax(0,1fr);align-items:center}
   .grande .foto{margin:.6rem;border-radius:14px}
