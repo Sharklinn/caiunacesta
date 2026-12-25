@@ -123,7 +123,7 @@ async function iniciar(){
   const dados=endpoint&&new URLSearchParams(location.search).get('dados')
   if(dados)import('./js/dev.mjs').then(m=>m.alternador(dados))
   const [lista,rastreio]=await Promise.all([
-    fetch(dados?`fixtures/${dados}.json`:'catalogo.a6219337a8.json').then(r=>r.json()),
+    fetch(dados?`fixtures/${dados}.json`:'catalogo.dc49551057.json').then(r=>r.json()),
     fetch('rastreio.790c184d6d.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
   const ctx={rede:origem(location.search),endpoint,rastreio}
   // Antes de montar: link antigo resolve o slug sem pintar a vitrine inteira no meio.
